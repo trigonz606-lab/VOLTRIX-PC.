@@ -14,16 +14,17 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private final int bg = Color.rgb(9, 13, 24);
-    private final int panel = Color.rgb(20, 28, 46);
-    private final int cyan = Color.rgb(40, 210, 230);
-    private final int white = Color.rgb(240, 246, 255);
-    private final int muted = Color.rgb(150, 165, 190);
-    private LinearLayout root;
+    private final int bg = Color.rgb(7, 11, 22);
+    private final int panel = Color.rgb(17, 25, 43);
+    private final int panel2 = Color.rgb(23, 35, 57);
+    private final int cyan = Color.rgb(37, 220, 235);
+    private final int white = Color.rgb(242, 247, 255);
+    private final int muted = Color.rgb(145, 163, 190);
     private WebView browser;
 
     @Override public void onCreate(Bundle state) {
@@ -34,62 +35,178 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
+        browser = null;
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(bg);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(22), dp(28), dp(22), dp(24));
-        page.setBackgroundColor(bg);
+        page.setPadding(dp(20), dp(18), dp(20), dp(28));
+        scroll.addView(page);
 
-        TextView logo = text("VOLTRIX", 31, cyan, true);
-        logo.setLetterSpacing(0.12f);
-        page.addView(logo);
-        TextView pc = text("PC  /  DESKTOP WEB MODE", 12, muted, true);
-        pc.setLetterSpacing(0.13f);
-        page.addView(pc);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView logo = text("VOLTRIX", 25, cyan, true);
+        logo.setLetterSpacing(0.10f);
+        top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView edition = pill("PC • ALPHA 0.3");
+        top.addView(edition);
+        page.addView(top);
 
-        TextView hero = text("O teu ambiente PC\nno Android.", 27, white, true);
-        hero.setPadding(0, dp(30), 0, dp(10));
+        TextView tagline = text("O TEU ESPAÇO DIGITAL", 10, muted, true);
+        tagline.setLetterSpacing(0.18f);
+        tagline.setPadding(0, dp(3), 0, dp(18));
+        page.addView(tagline);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(20), dp(22), dp(20), dp(20));
+        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(13, 69, 91), Color.rgb(20, 35, 67), Color.rgb(26, 25, 57)});
+        heroBg.setCornerRadius(dp(22));
+        hero.setBackground(heroBg);
+        TextView eyebrow = text("BEM-VINDO AO VOLTRIX", 10, cyan, true);
+        eyebrow.setLetterSpacing(0.13f);
+        hero.addView(eyebrow);
+        TextView heading = text("O teu PC.\nÀ tua maneira.", 29, white, true);
+        heading.setPadding(0, dp(12), 0, dp(7));
+        hero.addView(heading);
+        hero.addView(text("Um launcher em evolução para aceder a serviços e experiências web em modo computador.", 13, Color.rgb(205, 218, 237), false));
+        TextView state = pill("●  SISTEMA ONLINE");
+        state.setPadding(dp(11), dp(8), dp(11), dp(8));
+        LinearLayout.LayoutParams stateLp = new LinearLayout.LayoutParams(-2, -2);
+        stateLp.topMargin = dp(18);
+        hero.addView(state, stateLp);
         page.addView(hero);
-        page.addView(text("Acede às versões de computador dos sites dentro do VOLTRIX, sem abrir o navegador normal do tablet.", 14, muted, false));
 
-        LinearLayout status = card();
-        status.addView(text("VERSÃO EM DESENVOLVIMENTO", 11, cyan, true));
-        status.addView(text("ALPHA 0.2  •  NAVEGADOR DESKTOP", 15, white, true));
-        page.addView(status, marginTop(22));
+        section(page, "APLICAÇÕES", "Abre os teus serviços");
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        row1.addView(appTile("M", "Microsoft\nStore", "Loja oficial • Web", cyan,
+                v -> openDesktop("https://apps.microsoft.com/")), weight());
+        row1.addView(appTile("G", "Google", "Pesquisa • Desktop", Color.rgb(89, 160, 255),
+                v -> openDesktop("https://www.google.com/?igu=1")), weight());
+        page.addView(row1);
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.addView(appTile("W", "Web Browser", "Navegação integrada", Color.rgb(157, 125, 255),
+                v -> openDesktop("https://www.google.com/?igu=1")), weight());
+        row2.addView(appTile("?", "Sobre", "Estado do projeto", Color.rgb(255, 177, 91),
+                v -> showAbout()), weight());
+        page.addView(row2);
 
-        TextView section = text("SERVIÇOS DE PC", 12, muted, true);
-        section.setPadding(0, dp(24), 0, dp(12));
-        page.addView(section);
-        page.addView(service("MICROSOFT STORE — PC", "Site oficial da Microsoft Store, em modo computador", "https://apps.microsoft.com/"));
-        page.addView(service("GOOGLE — DESKTOP", "Google aberto em modo computador dentro do VOLTRIX", "https://www.google.com/?igu=1"));
+        section(page, "CENTRO DE CONTROLO", "Informação da versão");
+        LinearLayout info = card();
+        info.addView(infoLine("VERSÃO", "ALPHA 0.3"));
+        info.addView(separator());
+        info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
+        info.addView(separator());
+        info.addView(infoLine("MODO", "Web em formato desktop"));
+        page.addView(info, marginTop(10));
 
-        LinearLayout note = card();
-        note.addView(text("IMPORTANTE", 13, cyan, true));
-        TextView body = text("Estas são as páginas oficiais abertas em modo desktop. A aplicação Microsoft Store do Windows não pode ser instalada nem executada diretamente no Android. Jogos de PC e programas Windows ainda não são executados nesta versão.", 12, muted, false);
-        body.setPadding(0, dp(7), 0, 0);
-        note.addView(body);
-        page.addView(note, marginTop(14));
-
-        TextView footer = text("VOLTRIX PC  •  BUILD 0.2-ALPHA", 11, muted, true);
+        TextView warning = text("Nota: a Microsoft Store abre a versão web. A loja nativa do Windows e os jogos de PC ainda não são executados localmente no Android.", 11, muted, false);
+        warning.setPadding(dp(4), dp(16), dp(4), 0);
+        page.addView(warning);
+        TextView footer = text("VOLTRIX PC  •  FEITO PARA EVOLUIR", 10, muted, true);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(25), 0, 0);
+        footer.setPadding(0, dp(24), 0, 0);
         page.addView(footer);
-        setContentView(page);
+        setContentView(scroll);
     }
 
-    private View service(String title, String subtitle, String url) {
-        LinearLayout box = card();
-        box.addView(text(title, 15, white, true));
-        TextView sub = text(subtitle, 12, muted, false);
-        sub.setPadding(0, dp(5), 0, dp(10));
-        box.addView(sub);
-        Button b = new Button(this);
-        b.setText("ABRIR NO VOLTRIX");
-        b.setTextColor(bg);
-        b.setAllCaps(false);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
-        b.setOnClickListener(v -> openDesktop(url));
-        box.addView(b);
+    private LinearLayout appTile(String symbol, String name, String detail, int accent, View.OnClickListener click) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setPadding(dp(13), dp(14), dp(10), dp(14));
+        tile.setMinimumHeight(dp(142));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(panel);
+        shape.setCornerRadius(dp(17));
+        shape.setStroke(dp(1), Color.rgb(37, 53, 78));
+        tile.setBackground(shape);
+        TextView icon = new TextView(this);
+        icon.setText(symbol);
+        icon.setTextSize(20);
+        icon.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        icon.setTextColor(bg);
+        icon.setGravity(Gravity.CENTER);
+        GradientDrawable iconBg = new GradientDrawable();
+        iconBg.setColor(accent);
+        iconBg.setCornerRadius(dp(12));
+        icon.setBackground(iconBg);
+        tile.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        TextView title = text(name, 14, white, true);
+        title.setPadding(0, dp(12), 0, dp(3));
+        tile.addView(title);
+        tile.addView(text(detail, 10, muted, false));
+        tile.setOnClickListener(click);
+        return tile;
+    }
+
+    private LinearLayout.LayoutParams weight() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.setMargins(dp(4), dp(4), dp(4), dp(4));
+        return p;
+    }
+
+    private void section(LinearLayout page, String title, String subtitle) {
+        TextView t = text(title, 12, cyan, true);
+        t.setLetterSpacing(0.12f);
+        t.setPadding(0, dp(24), 0, dp(3));
+        page.addView(t);
+        page.addView(text(subtitle, 11, muted, false));
+    }
+
+    private void showAbout() {
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.3 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+    }
+
+    private TextView pill(String value) {
+        TextView t = text(value, 9, cyan, true);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable b = new GradientDrawable();
+        b.setColor(Color.rgb(20, 63, 76));
+        b.setCornerRadius(dp(30));
+        t.setBackground(b);
+        t.setPadding(dp(9), dp(6), dp(9), dp(6));
+        return t;
+    }
+
+    private LinearLayout card() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(15), dp(7), dp(15), dp(7));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(panel);
+        shape.setCornerRadius(dp(16));
+        shape.setStroke(dp(1), Color.rgb(37, 53, 78));
+        box.setBackground(shape);
         return box;
+    }
+
+    private View separator() {
+        View v = new View(this);
+        v.setBackgroundColor(Color.rgb(37, 53, 78));
+        return new LinearLayout.LayoutParams(-1, dp(1)).height == 0 ? v : makeSeparator();
+    }
+
+    private View makeSeparator() {
+        View v = new View(this);
+        v.setBackgroundColor(Color.rgb(37, 53, 78));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(1));
+        p.topMargin = dp(2); p.bottomMargin = dp(2);
+        v.setLayoutParams(p);
+        return v;
+    }
+
+    private View infoLine(String key, String value) {
+        LinearLayout line = new LinearLayout(this);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(10), 0, dp(10));
+        TextView left = text(key, 10, muted, true);
+        line.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+        line.addView(text(value, 11, white, true));
+        return line;
     }
 
     private void openDesktop(String url) {
@@ -108,7 +225,6 @@ public class MainActivity extends Activity {
         label.setGravity(Gravity.CENTER);
         bar.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         screen.addView(bar);
-
         browser = new WebView(this);
         browser.setBackgroundColor(Color.WHITE);
         WebSettings settings = browser.getSettings();
@@ -121,13 +237,10 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         browser.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(view, request.getUrl());
             }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleUrl(view, Uri.parse(url));
             }
         });
@@ -138,16 +251,9 @@ public class MainActivity extends Activity {
 
     private boolean handleUrl(WebView view, Uri uri) {
         String scheme = uri.getScheme();
-        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            return false;
-        }
-        if ("ms-windows-store".equalsIgnoreCase(scheme)) {
-            Toast.makeText(this, "A aplicação Microsoft Store do Windows não está disponível no Android. Continua a usar a loja pelo site.", Toast.LENGTH_LONG).show();
-            return true;
-        }
-        if ("intent".equalsIgnoreCase(scheme)) {
-            Toast.makeText(this, "Esta ligação abre uma aplicação do Windows que não está instalada no Android.", Toast.LENGTH_LONG).show();
-            return true;
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return false;
+        if ("ms-windows-store".equalsIgnoreCase(scheme) || "intent".equalsIgnoreCase(scheme)) {
+            Toast.makeText(this, "Esta ligação tenta abrir uma aplicação Windows que não está disponível no Android. Usa a loja pelo site.", Toast.LENGTH_LONG).show();
         }
         return true;
     }
@@ -155,18 +261,6 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (browser != null && browser.canGoBack()) browser.goBack();
         else showHome();
-    }
-
-    private LinearLayout card() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(16), dp(16), dp(16));
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(panel);
-        shape.setCornerRadius(dp(16));
-        shape.setStroke(dp(1), Color.rgb(39, 61, 86));
-        box.setBackground(shape);
-        return box;
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
