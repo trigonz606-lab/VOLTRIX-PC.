@@ -5,13 +5,13 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.content.Intent;
-import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,54 +21,112 @@ public class MainActivity extends Activity {
     private final int cyan = Color.rgb(40, 210, 230);
     private final int white = Color.rgb(240, 246, 255);
     private final int muted = Color.rgb(150, 165, 190);
+    private LinearLayout root;
+    private WebView browser;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
+        showHome();
+    }
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(bg);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(22), dp(28), dp(22), dp(28));
-        scroll.addView(root);
+    private void showHome() {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(22), dp(28), dp(22), dp(24));
+        page.setBackgroundColor(bg);
 
         TextView logo = text("VOLTRIX", 31, cyan, true);
         logo.setLetterSpacing(0.12f);
-        root.addView(logo);
-        TextView pc = text("PC  /  MOBILE EDITION", 12, muted, true);
-        pc.setLetterSpacing(0.16f);
-        root.addView(pc);
+        page.addView(logo);
+        TextView pc = text("PC  /  DESKTOP WEB MODE", 12, muted, true);
+        pc.setLetterSpacing(0.13f);
+        page.addView(pc);
 
-        TextView hero = text("O teu espaço de PC\nno Android.", 27, white, true);
-        hero.setPadding(0, dp(34), 0, dp(10));
-        root.addView(hero);
-        TextView desc = text("Protótipo inicial VOLTRIX PC. Esta versão ainda não virtualiza o Windows nem executa jogos de PC localmente.", 14, muted, false);
-        root.addView(desc);
+        TextView hero = text("O teu ambiente PC\nno Android.", 27, white, true);
+        hero.setPadding(0, dp(30), 0, dp(10));
+        page.addView(hero);
+        page.addView(text("Acede às versões de computador dos sites dentro do VOLTRIX, sem abrir o navegador normal do tablet.", 14, muted, false));
 
         LinearLayout status = card();
-        TextView st = text("ESTADO DO PROJETO", 11, cyan, true);
-        status.addView(st);
-        TextView st2 = text("ALPHA 0.1  •  INTERFACE INICIAL", 15, white, true);
-        st2.setPadding(0, dp(8), 0, 0);
-        status.addView(st2);
-        root.addView(status, marginTop(26));
+        status.addView(text("VERSÃO EM DESENVOLVIMENTO", 11, cyan, true));
+        status.addView(text("ALPHA 0.2  •  NAVEGADOR DESKTOP", 15, white, true));
+        page.addView(status, marginTop(22));
 
-        TextView section = text("ATALHOS", 12, muted, true);
-        section.setPadding(0, dp(27), 0, dp(12));
-        root.addView(section);
+        TextView section = text("SERVIÇOS DE PC", 12, muted, true);
+        section.setPadding(0, dp(24), 0, dp(12));
+        page.addView(section);
+        page.addView(service("MICROSOFT STORE — PC", "Site oficial da Microsoft Store, em modo computador", "https://apps.microsoft.com/"));
+        page.addView(service("GOOGLE — DESKTOP", "Google aberto em modo computador dentro do VOLTRIX", "https://www.google.com/?igu=1"));
 
-        root.addView(action("GOOGLE  /  BROWSER", "Abrir Google no navegador", "https://www.google.com"));
-        root.addView(action("MICROSOFT STORE", "Abrir a página web da Store", "https://www.microsoft.com/store"));
-        root.addView(info("JOGOS DE PC", "Ainda não disponíveis nesta versão. Será necessário integrar uma solução de streaming ou virtualização compatível."));
-        root.addView(info("AMBIENTE WINDOWS", "Em desenvolvimento. Esta aplicação ainda não é um sistema Windows nem um emulador completo."));
+        LinearLayout note = card();
+        note.addView(text("IMPORTANTE", 13, cyan, true));
+        TextView body = text("Estas são as páginas oficiais abertas em modo desktop. A aplicação Microsoft Store do Windows não pode ser instalada nem executada diretamente no Android. Jogos de PC e programas Windows ainda não são executados nesta versão.", 12, muted, false);
+        body.setPadding(0, dp(7), 0, 0);
+        note.addView(body);
+        page.addView(note, marginTop(14));
 
-        TextView footer = text("VOLTRIX PC  •  BUILD 0.1-ALPHA", 11, muted, true);
+        TextView footer = text("VOLTRIX PC  •  BUILD 0.2-ALPHA", 11, muted, true);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(30), 0, dp(10));
-        root.addView(footer);
-        setContentView(scroll);
+        footer.setPadding(0, dp(25), 0, 0);
+        page.addView(footer);
+        setContentView(page);
+    }
+
+    private View service(String title, String subtitle, String url) {
+        LinearLayout box = card();
+        box.addView(text(title, 15, white, true));
+        TextView sub = text(subtitle, 12, muted, false);
+        sub.setPadding(0, dp(5), 0, dp(10));
+        box.addView(sub);
+        Button b = new Button(this);
+        b.setText("ABRIR NO VOLTRIX");
+        b.setTextColor(bg);
+        b.setAllCaps(false);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
+        b.setOnClickListener(v -> openDesktop(url));
+        box.addView(b);
+        return box;
+    }
+
+    private void openDesktop(String url) {
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setBackgroundColor(bg);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(8), dp(5), dp(8), dp(5));
+        Button back = new Button(this);
+        back.setText("‹ VOLTAR");
+        back.setAllCaps(false);
+        back.setOnClickListener(v -> showHome());
+        bar.addView(back, new LinearLayout.LayoutParams(-2, -2));
+        TextView label = text("VOLTRIX  /  PC WEB", 12, cyan, true);
+        label.setGravity(Gravity.CENTER);
+        bar.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        screen.addView(bar);
+
+        browser = new WebView(this);
+        browser.setBackgroundColor(Color.WHITE);
+        WebSettings settings = browser.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+        browser.setWebViewClient(new WebViewClient());
+        screen.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(screen);
+        browser.loadUrl(url);
+    }
+
+    @Override public void onBackPressed() {
+        if (browser != null && browser.canGoBack()) browser.goBack();
+        else showHome();
     }
 
     private LinearLayout card() {
@@ -80,36 +138,6 @@ public class MainActivity extends Activity {
         shape.setCornerRadius(dp(16));
         shape.setStroke(dp(1), Color.rgb(39, 61, 86));
         box.setBackground(shape);
-        return box;
-    }
-
-    private View action(String title, String subtitle, String url) {
-        LinearLayout box = card();
-        TextView t = text(title, 15, white, true);
-        box.addView(t);
-        TextView s = text(subtitle, 12, muted, false);
-        s.setPadding(0, dp(5), 0, dp(12));
-        box.addView(s);
-        Button b = new Button(this);
-        b.setText("ABRIR");
-        b.setTextColor(bg);
-        b.setAllCaps(false);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
-        b.setOnClickListener(v -> {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-            catch (Exception e) { Toast.makeText(this, "Não foi possível abrir o link.", Toast.LENGTH_SHORT).show(); }
-        });
-        box.addView(b);
-        LinearLayout.LayoutParams lp = marginTop(10);
-        return box;
-    }
-
-    private View info(String title, String body) {
-        LinearLayout box = card();
-        box.addView(text(title, 15, white, true));
-        TextView d = text(body, 12, muted, false);
-        d.setPadding(0, dp(7), 0, 0);
-        box.addView(d);
         return box;
     }
 
