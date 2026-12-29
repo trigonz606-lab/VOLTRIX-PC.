@@ -1,6 +1,7 @@
 package com.voltrix.pc;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -49,7 +50,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.3");
+        TextView edition = pill("PC • ALPHA 0.5");
         top.addView(edition);
         page.addView(top);
 
@@ -97,7 +98,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.3"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.5"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -235,6 +236,10 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setDefaultTextEncodingName("UTF-8");
         settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         browser.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -242,6 +247,10 @@ public class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleUrl(view, Uri.parse(url));
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript("(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';}});Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return 0;}});Object.defineProperty(navigator,'vendor',{get:function(){return 'Google Inc.';}});}catch(e){}})();", null);
             }
         });
         screen.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -252,8 +261,23 @@ public class MainActivity extends Activity {
     private boolean handleUrl(WebView view, Uri uri) {
         String scheme = uri.getScheme();
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return false;
-        if ("ms-windows-store".equalsIgnoreCase(scheme) || "intent".equalsIgnoreCase(scheme)) {
-            Toast.makeText(this, "Esta ligação tenta abrir uma aplicação Windows que não está disponível no Android. Usa a loja pelo site.", Toast.LENGTH_LONG).show();
+        if ("intent".equalsIgnoreCase(scheme)) {
+            try {
+                Intent intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
+                String fallback = intent.getStringExtra("browser_fallback_url");
+                if (fallback != null && (fallback.startsWith("https://") || fallback.startsWith("http://"))) {
+                    view.loadUrl(fallback);
+                } else {
+                    Toast.makeText(this, "Esta aplicação pediu uma função externa que o navegador integrado não suporta.", Toast.LENGTH_LONG).show();
+                }
+            } catch (Exception e) {
+                Toast.makeText(this, "Não foi possível abrir esta ligação nesta versão.", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
+        if ("ms-windows-store".equalsIgnoreCase(scheme)) {
+            Toast.makeText(this, "Esta ligação é exclusiva da aplicação Microsoft Store do Windows. Continua pelo site.", Toast.LENGTH_LONG).show();
+            return true;
         }
         return true;
     }
