@@ -41,8 +41,7 @@ public class MainActivity extends Activity {
         pc.setLetterSpacing(0.16f);
         root.addView(pc);
 
-        TextView hero = text("O teu espaço de PC
-no Android.", 27, white, true);
+        TextView hero = text("O teu espaço de PC\nno Android.", 27, white, true);
         hero.setPadding(0, dp(34), 0, dp(10));
         root.addView(hero);
         TextView desc = text("Protótipo inicial VOLTRIX PC. Esta versão ainda não virtualiza o Windows nem executa jogos de PC localmente.", 14, muted, false);
