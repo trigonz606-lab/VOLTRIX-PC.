@@ -8,6 +8,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.net.Uri;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -118,10 +120,36 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
-        browser.setWebViewClient(new WebViewClient());
+        browser.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleUrl(view, request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrl(view, Uri.parse(url));
+            }
+        });
         screen.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(screen);
         browser.loadUrl(url);
+    }
+
+    private boolean handleUrl(WebView view, Uri uri) {
+        String scheme = uri.getScheme();
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            return false;
+        }
+        if ("ms-windows-store".equalsIgnoreCase(scheme)) {
+            Toast.makeText(this, "A aplicação Microsoft Store do Windows não está disponível no Android. Continua a usar a loja pelo site.", Toast.LENGTH_LONG).show();
+            return true;
+        }
+        if ("intent".equalsIgnoreCase(scheme)) {
+            Toast.makeText(this, "Esta ligação abre uma aplicação do Windows que não está instalada no Android.", Toast.LENGTH_LONG).show();
+            return true;
+        }
+        return true;
     }
 
     @Override public void onBackPressed() {
