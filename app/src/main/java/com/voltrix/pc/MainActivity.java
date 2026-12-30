@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.11");
+        TextView edition = pill("PC • ALPHA 0.13");
         top.addView(edition);
         page.addView(top);
 
@@ -155,7 +155,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.11"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.13"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
