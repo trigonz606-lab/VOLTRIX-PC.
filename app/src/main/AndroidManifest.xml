@@ -3,6 +3,7 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="VOLTRIX PC"
+        android:icon="@drawable/ic_voltrix"
         android:usesCleartextTraffic="false"
         android:allowBackup="false">
         <activity
