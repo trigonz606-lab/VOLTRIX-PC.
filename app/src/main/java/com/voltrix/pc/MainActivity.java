@@ -299,7 +299,15 @@ public class MainActivity extends Activity {
         TextView status = text("ESTADO DO MOTOR", 12, cyan, true);
         status.setPadding(0, dp(24), 0, dp(8));
         page.addView(status);
-        WindowsRuntime.Status runtime = WindowsRuntime.inspect(this);\n        page.addView(text("VERIFICAÇÃO DOS COMPONENTES", 12, cyan, true));\n        page.addView(text(runtime.summary(), 13, white, false));\n        TextView path = text("Pasta preparada: " + runtime.root.getAbsolutePath(), 10, muted, false);\n        path.setPadding(0, dp(12), 0, 0);\n        page.addView(path);\n        TextView disclaimer = text("O verificador não instala nem executa componentes. Nesta compilação, Wine, Box64, rootfs e camada gráfica ainda não estão incluídos.", 11, muted, false);\n        disclaimer.setPadding(0, dp(14), 0, 0);\n        page.addView(disclaimer);
+        WindowsRuntime.Status runtime = WindowsRuntime.inspect(this);
+        page.addView(text("VERIFICAÇÃO DOS COMPONENTES", 12, cyan, true));
+        page.addView(text(runtime.summary(), 13, white, false));
+        TextView path = text("Pasta preparada: " + runtime.root.getAbsolutePath(), 10, muted, false);
+        path.setPadding(0, dp(12), 0, 0);
+        page.addView(path);
+        TextView disclaimer = text("O verificador não instala nem executa componentes. Nesta compilação, Wine, Box64, rootfs e camada gráfica ainda não estão incluídos.", 11, muted, false);
+        disclaimer.setPadding(0, dp(14), 0, 0);
+        page.addView(disclaimer);
         TextView note = text("Próxima etapa: integrar e compilar os componentes de compatibilidade para ARM64 e testar primeiro aplicações Windows simples. Jogos com anti-cheat, drivers ou requisitos gráficos especiais podem não funcionar.", 11, muted, false);
         note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
