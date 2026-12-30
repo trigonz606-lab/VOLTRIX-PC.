@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.13");
+        TextView edition = pill("PC • ALPHA 0.14");
         top.addView(edition);
         page.addView(top);
 
@@ -155,7 +155,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.13"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.14"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -299,7 +299,7 @@ public class MainActivity extends Activity {
         TextView status = text("ESTADO DO MOTOR", 12, cyan, true);
         status.setPadding(0, dp(24), 0, dp(8));
         page.addView(status);
-        page.addView(text("Diagnóstico do dispositivo: ativo.\nWine / Box64 / camada gráfica: ainda não integrados.\nAplicações Windows nativas: ainda não executam através do VOLTRIX.", 13, white, false));
+        WindowsRuntime.Status runtime = WindowsRuntime.inspect(this);\n        page.addView(text("VERIFICAÇÃO DOS COMPONENTES", 12, cyan, true));\n        page.addView(text(runtime.summary(), 13, white, false));\n        TextView path = text("Pasta preparada: " + runtime.root.getAbsolutePath(), 10, muted, false);\n        path.setPadding(0, dp(12), 0, 0);\n        page.addView(path);\n        TextView disclaimer = text("O verificador não instala nem executa componentes. Nesta compilação, Wine, Box64, rootfs e camada gráfica ainda não estão incluídos.", 11, muted, false);\n        disclaimer.setPadding(0, dp(14), 0, 0);\n        page.addView(disclaimer);
         TextView note = text("Próxima etapa: integrar e compilar os componentes de compatibilidade para ARM64 e testar primeiro aplicações Windows simples. Jogos com anti-cheat, drivers ou requisitos gráficos especiais podem não funcionar.", 11, muted, false);
         note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.13 • Diagnóstico local em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.14 • Verificação do motor local.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
