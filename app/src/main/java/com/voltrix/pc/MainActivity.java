@@ -147,6 +147,12 @@ public class MainActivity extends Activity {
                 v -> Toast.makeText(this, "Mais aplicações serão adicionadas nas próximas versões.", Toast.LENGTH_SHORT).show()), weight());
         page.addView(row4);
 
+        LinearLayout row5 = new LinearLayout(this);
+        row5.setOrientation(LinearLayout.HORIZONTAL);
+        row5.addView(appTile("PC", "PC verdadeiro", "Ligar ao Windows remoto", Color.rgb(80, 205, 170),
+                v -> showRemotePc()), weight());
+        page.addView(row5);
+
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
         info.addView(infoLine("VERSÃO", "ALPHA 0.11"));
@@ -207,6 +213,53 @@ public class MainActivity extends Activity {
         t.setPadding(0, dp(24), 0, dp(3));
         page.addView(t);
         page.addView(text(subtitle, 11, muted, false));
+    }
+
+    private void showRemotePc() {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(20), dp(20), dp(24));
+        page.setBackgroundColor(bg);
+        Button back = new Button(this);
+        back.setText("‹  Voltar ao VOLTRIX");
+        back.setAllCaps(false);
+        back.setOnClickListener(v -> showHome());
+        page.addView(back);
+        TextView heading = text("LIGAR AO TEU PC REAL", 23, white, true);
+        heading.setPadding(0, dp(22), 0, dp(8));
+        page.addView(heading);
+        page.addView(text("Os jogos correm no Windows verdadeiro do teu computador e a imagem é transmitida para o Android.", 14, muted, false));
+        LinearLayout info = card();
+        info.addView(infoLine("COMPUTADOR", "Windows 10/11"));
+        info.addView(separator());
+        info.addView(infoLine("SERVIDOR", "Sunshine"));
+        info.addView(separator());
+        info.addView(infoLine("CLIENTE", "Moonlight"));
+        page.addView(info, marginTop(20));
+        TextView steps = text("COMO CONFIGURAR", 12, cyan, true);
+        steps.setPadding(0, dp(24), 0, dp(10));
+        page.addView(steps);
+        page.addView(text("1. No PC Windows, instala e abre o Sunshine.\n2. Configura a palavra-passe no Sunshine.\n3. Liga o tablet à mesma rede Wi-Fi do PC.\n4. Abre o Moonlight, escolhe o PC e faz o emparelhamento.\n5. Seleciona o ambiente de trabalho ou um jogo para transmitir.", 13, white, false));
+        Button launch = new Button(this);
+        launch.setText("ABRIR MOONLIGHT");
+        launch.setAllCaps(false);
+        launch.setTextColor(bg);
+        launch.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
+        page.addView(launch, marginTop(22));
+        launch.setOnClickListener(v -> {
+            try {
+                Intent intent = getPackageManager().getLaunchIntentForPackage("com.limelight");
+                if (intent != null) startActivity(intent);
+                else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.limelight")));
+            } catch (Exception e) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.limelight"))); }
+                catch (Exception ignored) { Toast.makeText(this, "Não foi possível abrir o Moonlight.", Toast.LENGTH_SHORT).show(); }
+            }
+        });
+        TextView note = text("Esta primeira integração abre o cliente Moonlight. A transmissão é real, mas ainda não está incorporada diretamente no VOLTRIX. O PC anfitrião tem de estar ligado.", 11, muted, false);
+        note.setPadding(0, dp(18), 0, 0);
+        page.addView(note);
+        setContentView(page);
     }
 
     private void showAbout() {
