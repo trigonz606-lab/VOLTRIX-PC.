@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.5");
+        TextView edition = pill("PC • ALPHA 0.6");
         top.addView(edition);
         page.addView(top);
 
@@ -95,10 +95,24 @@ public class MainActivity extends Activity {
         row2.addView(appTile("?", "Sobre", "Estado do projeto", Color.rgb(255, 177, 91),
                 v -> showAbout()), weight());
         page.addView(row2);
+        LinearLayout row3 = new LinearLayout(this);
+        row3.setOrientation(LinearLayout.HORIZONTAL);
+        row3.addView(appTile("S", "Steam", "Loja • Versão web", Color.rgb(115, 150, 255),
+                v -> openDesktop("https://store.steampowered.com/")), weight());
+        row3.addView(appTile("Y", "YouTube", "Vídeos • Versão web", Color.rgb(255, 91, 91),
+                v -> openDesktop("https://www.youtube.com/")), weight());
+        page.addView(row3);
+        LinearLayout row4 = new LinearLayout(this);
+        row4.setOrientation(LinearLayout.HORIZONTAL);
+        row4.addView(appTile("X", "Xbox Cloud", "Jogos por streaming", Color.rgb(112, 205, 125),
+                v -> openDesktop("https://www.xbox.com/play")), weight());
+        row4.addView(appTile("+", "Adicionar", "Mais serviços em breve", Color.rgb(255, 177, 91),
+                v -> Toast.makeText(this, "Mais aplicações serão adicionadas nas próximas versões.", Toast.LENGTH_SHORT).show()), weight());
+        page.addView(row4);
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.5"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.6"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -159,7 +173,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.3 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.6 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -218,13 +232,29 @@ public class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(5), dp(8), dp(5));
         Button back = new Button(this);
-        back.setText("‹ VOLTAR");
+        back.setText("‹");
+        back.setTextSize(20);
         back.setAllCaps(false);
-        back.setOnClickListener(v -> showHome());
-        bar.addView(back, new LinearLayout.LayoutParams(-2, -2));
-        TextView label = text("VOLTRIX  /  PC WEB", 12, cyan, true);
+        back.setOnClickListener(v -> {
+            if (browser != null && browser.canGoBack()) browser.goBack();
+            else showHome();
+        });
+        bar.addView(back, new LinearLayout.LayoutParams(dp(48), -2));
+        TextView label = text("VOLTRIX  /  PC WEB", 11, cyan, true);
         label.setGravity(Gravity.CENTER);
         bar.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        Button refresh = new Button(this);
+        refresh.setText("↻");
+        refresh.setTextSize(19);
+        refresh.setAllCaps(false);
+        refresh.setOnClickListener(v -> { if (browser != null) browser.reload(); });
+        bar.addView(refresh, new LinearLayout.LayoutParams(dp(48), -2));
+        Button home = new Button(this);
+        home.setText("⌂");
+        home.setTextSize(19);
+        home.setAllCaps(false);
+        home.setOnClickListener(v -> showHome());
+        bar.addView(home, new LinearLayout.LayoutParams(dp(48), -2));
         screen.addView(bar);
         browser = new WebView(this);
         browser.setBackgroundColor(Color.WHITE);
