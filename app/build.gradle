@@ -10,7 +10,7 @@ android {
         applicationId 'com.voltrix.pc'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '0.6-alpha'
+        versionCode 4
+        versionName '0.7-alpha'
     }
 }
