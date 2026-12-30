@@ -149,8 +149,8 @@ public class MainActivity extends Activity {
 
         LinearLayout row5 = new LinearLayout(this);
         row5.setOrientation(LinearLayout.HORIZONTAL);
-        row5.addView(appTile("PC", "PC verdadeiro", "Ligar ao Windows remoto", Color.rgb(80, 205, 170),
-                v -> showRemotePc()), weight());
+        row5.addView(appTile("W", "Motor Windows", "Diagnóstico local", Color.rgb(80, 205, 170),
+                v -> showCompatibility()), weight());
         page.addView(row5);
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
@@ -262,8 +262,52 @@ public class MainActivity extends Activity {
         setContentView(page);
     }
 
+    private void showCompatibility() {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(20), dp(20), dp(26));
+        page.setBackgroundColor(bg);
+        Button back = new Button(this);
+        back.setText("‹  Voltar ao VOLTRIX");
+        back.setAllCaps(false);
+        back.setOnClickListener(v -> showHome());
+        page.addView(back);
+
+        TextView heading = text("MOTOR WINDOWS LOCAL", 23, white, true);
+        heading.setPadding(0, dp(22), 0, dp(8));
+        page.addView(heading);
+        page.addView(text("O VOLTRIX está a preparar a execução local de aplicações Windows. Esta página verifica as capacidades reais do teu Android; não finge que o dispositivo é um PC.", 13, muted, false));
+
+        android.app.ActivityManager am = (android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo mem = new android.app.ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mem);
+        String abi = android.os.Build.SUPPORTED_ABIS != null && android.os.Build.SUPPORTED_ABIS.length > 0
+                ? android.os.Build.SUPPORTED_ABIS[0] : "Desconhecida";
+        String ram = String.format(java.util.Locale.US, "%.1f GB", mem.totalMem / 1073741824.0);
+        String gpu = getPackageManager().hasSystemFeature("android.hardware.vulkan.version")
+                ? "Vulkan disponível" : "Vulkan não confirmado";
+        LinearLayout details = card();
+        details.addView(infoLine("PROCESSADOR / ABI", abi));
+        details.addView(separator());
+        details.addView(infoLine("MEMÓRIA RAM", ram));
+        details.addView(separator());
+        details.addView(infoLine("ANDROID", android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")"));
+        details.addView(separator());
+        details.addView(infoLine("GRÁFICOS", gpu));
+        page.addView(details, marginTop(18));
+
+        TextView status = text("ESTADO DO MOTOR", 12, cyan, true);
+        status.setPadding(0, dp(24), 0, dp(8));
+        page.addView(status);
+        page.addView(text("Diagnóstico do dispositivo: ativo.\nWine / Box64 / camada gráfica: ainda não integrados.\nAplicações Windows nativas: ainda não executam através do VOLTRIX.", 13, white, false));
+        TextView note = text("Próxima etapa: integrar e compilar os componentes de compatibilidade para ARM64 e testar primeiro aplicações Windows simples. Jogos com anti-cheat, drivers ou requisitos gráficos especiais podem não funcionar.", 11, muted, false);
+        note.setPadding(0, dp(18), 0, 0);
+        page.addView(note);
+        setContentView(page);
+    }
+
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.11 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.13 • Diagnóstico local em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
