@@ -22,6 +22,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -59,7 +60,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.10");
+        TextView edition = pill("PC • ALPHA 0.11");
         top.addView(edition);
         page.addView(top);
 
@@ -148,7 +149,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.10"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.11"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -209,7 +210,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.10 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.11 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -298,6 +299,11 @@ public class MainActivity extends Activity {
         home.setOnClickListener(v -> showHome());
         bar.addView(home, new LinearLayout.LayoutParams(dp(44), -2));
         screen.addView(bar);
+        ProgressBar loading = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        loading.setMax(100);
+        loading.setProgressTintList(android.content.res.ColorStateList.valueOf(cyan));
+        loading.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(panel2));
+        screen.addView(loading, new LinearLayout.LayoutParams(-1, dp(3)));
         browser = new WebView(this);
         browser.setBackgroundColor(Color.WHITE);
         WebSettings settings = browser.getSettings();
@@ -314,6 +320,10 @@ public class MainActivity extends Activity {
         settings.setDefaultTextEncodingName("UTF-8");
         settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         browser.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view, int newProgress) {
+                loading.setProgress(newProgress);
+                loading.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
             @Override public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
                 if (fileChooserCallback != null) {
