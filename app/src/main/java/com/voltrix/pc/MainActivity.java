@@ -13,6 +13,8 @@ import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.net.Uri;
 import android.webkit.WebView;
@@ -32,6 +34,8 @@ public class MainActivity extends Activity {
     private final int white = Color.rgb(242, 247, 255);
     private final int muted = Color.rgb(145, 163, 190);
     private WebView browser;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private static final int FILE_CHOOSER_REQUEST = 7401;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.9");
+        TextView edition = pill("PC • ALPHA 0.10");
         top.addView(edition);
         page.addView(top);
 
@@ -144,7 +148,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.9"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.10"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -205,7 +209,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.9 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.10 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -309,6 +313,25 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDefaultTextEncodingName("UTF-8");
         settings.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+        browser.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                if (fileChooserCallback != null) {
+                    fileChooserCallback.onReceiveValue(null);
+                    fileChooserCallback = null;
+                }
+                fileChooserCallback = callback;
+                try {
+                    Intent intent = params.createIntent();
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception e) {
+                    fileChooserCallback = null;
+                    Toast.makeText(MainActivity.this, "Não foi possível abrir os ficheiros.", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+        });
         browser.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(view, request.getUrl());
@@ -392,6 +415,24 @@ public class MainActivity extends Activity {
             return true;
         }
         return true;
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST && fileChooserCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            fileChooserCallback.onReceiveValue(results);
+            fileChooserCallback = null;
+        }
     }
 
     @Override public void onBackPressed() {
