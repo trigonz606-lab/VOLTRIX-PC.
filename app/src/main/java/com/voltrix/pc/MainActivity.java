@@ -1,6 +1,8 @@
 package com.voltrix.pc;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -9,6 +11,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.WebSettings;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
 import android.webkit.WebResourceRequest;
 import android.net.Uri;
 import android.webkit.WebView;
@@ -50,7 +54,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.6");
+        TextView edition = pill("PC • ALPHA 0.7");
         top.addView(edition);
         page.addView(top);
 
@@ -112,7 +116,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.6"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.7"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -173,7 +177,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.6 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.7 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -249,12 +253,18 @@ public class MainActivity extends Activity {
         refresh.setAllCaps(false);
         refresh.setOnClickListener(v -> { if (browser != null) browser.reload(); });
         bar.addView(refresh, new LinearLayout.LayoutParams(dp(48), -2));
+        Button external = new Button(this);
+        external.setText("↗");
+        external.setTextSize(18);
+        external.setAllCaps(false);
+        external.setOnClickListener(v -> openExternalBrowser());
+        bar.addView(external, new LinearLayout.LayoutParams(dp(44), -2));
         Button home = new Button(this);
         home.setText("⌂");
         home.setTextSize(19);
         home.setAllCaps(false);
         home.setOnClickListener(v -> showHome());
-        bar.addView(home, new LinearLayout.LayoutParams(dp(48), -2));
+        bar.addView(home, new LinearLayout.LayoutParams(dp(44), -2));
         screen.addView(bar);
         browser = new WebView(this);
         browser.setBackgroundColor(Color.WHITE);
@@ -283,9 +293,38 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';}});Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return 0;}});Object.defineProperty(navigator,'vendor',{get:function(){return 'Google Inc.';}});}catch(e){}})();", null);
             }
         });
+        browser.setDownloadListener((downloadUrl, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(downloadUrl));
+                String cookie = CookieManager.getInstance().getCookie(downloadUrl);
+                if (cookie != null) request.addRequestHeader("Cookie", cookie);
+                if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+                String fileName = android.webkit.URLUtil.guessFileName(downloadUrl, contentDisposition, mimeType);
+                request.setTitle(fileName);
+                request.setDescription("A transferir através do VOLTRIX PC");
+                request.setMimeType(mimeType);
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fileName);
+                DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                manager.enqueue(request);
+                Toast.makeText(this, "Transferência iniciada. Consulta as notificações.", Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "Não foi possível iniciar esta transferência.", Toast.LENGTH_LONG).show();
+            }
+        });
         screen.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(screen);
         browser.loadUrl(url);
+    }
+
+    private void openExternalBrowser() {
+        if (browser == null || browser.getUrl() == null) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(browser.getUrl()));
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível abrir o navegador externo.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private boolean handleUrl(WebView view, Uri uri) {
