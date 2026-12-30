@@ -18,6 +18,7 @@ import android.net.Uri;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -54,7 +55,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.8");
+        TextView edition = pill("PC • ALPHA 0.9");
         top.addView(edition);
         page.addView(top);
 
@@ -83,6 +84,33 @@ public class MainActivity extends Activity {
         stateLp.topMargin = dp(18);
         hero.addView(state, stateLp);
         page.addView(hero);
+
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(0, dp(13), 0, dp(3));
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextColor(white);
+        search.setHintTextColor(muted);
+        search.setHint("Pesquisar na web ou escrever um endereço");
+        search.setTextSize(13);
+        search.setPadding(dp(13), 0, dp(10), 0);
+        search.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
+        searchRow.addView(search, new LinearLayout.LayoutParams(0, dp(48), 1));
+        Button searchButton = new Button(this);
+        searchButton.setText("IR");
+        searchButton.setTextColor(bg);
+        searchButton.setAllCaps(false);
+        searchButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(cyan));
+        LinearLayout.LayoutParams searchButtonLp = new LinearLayout.LayoutParams(dp(64), dp(48));
+        searchButtonLp.leftMargin = dp(8);
+        searchRow.addView(searchButton, searchButtonLp);
+        searchButton.setOnClickListener(v -> openSearch(search.getText().toString()));
+        search.setOnEditorActionListener((v, actionId, event) -> {
+            openSearch(search.getText().toString());
+            return true;
+        });
+        page.addView(searchRow);
 
         section(page, "APLICAÇÕES", "Abre os teus serviços");
         LinearLayout row1 = new LinearLayout(this);
@@ -116,7 +144,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.8"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.9"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -177,7 +205,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.8 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.9 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -315,6 +343,21 @@ public class MainActivity extends Activity {
         screen.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(screen);
         browser.loadUrl(url);
+    }
+
+    private void openSearch(String query) {
+        String value = query == null ? "" : query.trim();
+        if (value.isEmpty()) {
+            Toast.makeText(this, "Escreve uma pesquisa ou endereço.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (value.startsWith("https://") || value.startsWith("http://")) {
+            openDesktop(value);
+        } else if (value.contains(".") && !value.contains(" ")) {
+            openDesktop("https://" + value);
+        } else {
+            openDesktop("https://www.google.com/search?q=" + Uri.encode(value));
+        }
     }
 
     private void openExternalBrowser() {
