@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         TextView logo = text("VOLTRIX", 25, cyan, true);
         logo.setLetterSpacing(0.10f);
         top.addView(logo, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edition = pill("PC • ALPHA 0.7");
+        TextView edition = pill("PC • ALPHA 0.8");
         top.addView(edition);
         page.addView(top);
 
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
 
         section(page, "CENTRO DE CONTROLO", "Informação da versão");
         LinearLayout info = card();
-        info.addView(infoLine("VERSÃO", "ALPHA 0.7"));
+        info.addView(infoLine("VERSÃO", "ALPHA 0.8"));
         info.addView(separator());
         info.addView(infoLine("PLATAFORMA", "Android • Telemóvel e tablet"));
         info.addView(separator());
@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        Toast.makeText(this, "VOLTRIX PC Alpha 0.7 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "VOLTRIX PC Alpha 0.8 • Launcher em desenvolvimento.", Toast.LENGTH_LONG).show();
     }
 
     private TextView pill(String value) {
@@ -290,7 +290,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                view.evaluateJavascript("(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';}});Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return 0;}});Object.defineProperty(navigator,'vendor',{get:function(){return 'Google Inc.';}});}catch(e){}})();", null);
+                view.evaluateJavascript("(function(){try{Object.defineProperty(navigator,'platform',{get:function(){return 'Win32';}});Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return 0;}});Object.defineProperty(navigator,'vendor',{get:function(){return 'Google Inc.';}});Object.defineProperty(navigator,'webdriver',{get:function(){return false;}});var brands=[{brand:'Chromium',version:'131'},{brand:'Google Chrome',version:'131'},{brand:'Not_A Brand',version:'24'}];var full=[{brand:'Chromium',version:'131.0.0.0'},{brand:'Google Chrome',version:'131.0.0.0'},{brand:'Not_A Brand',version:'24.0.0.0'}];var data={brands:brands,mobile:false,platform:'Windows',getHighEntropyValues:function(){return Promise.resolve({architecture:'x86',bitness:'64',model:'',platform:'Windows',platformVersion:'10.0.0',uaFullVersion:'131.0.0.0',fullVersionList:full});},toJSON:function(){return {brands:brands,mobile:false,platform:'Windows'};}};Object.defineProperty(navigator,'userAgentData',{get:function(){return data;}});}catch(e){}})();", null);
             }
         });
         browser.setDownloadListener((downloadUrl, userAgent, contentDisposition, mimeType, contentLength) -> {
