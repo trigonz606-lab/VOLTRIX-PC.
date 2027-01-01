@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         section(page, "APLICAÇÕES", "Abre os teus serviços");
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
-        row1.addView(appTile("M", "Microsoft\nStore", "Loja oficial • Web", cyan,
+        row1.addView(appTile("M", "Microsoft\nStore", "Catálogo oficial Microsoft", cyan,
                 v -> openDesktop("https://apps.microsoft.com/")), weight());
         row1.addView(appTile("G", "Google", "Pesquisa • Desktop", Color.rgb(89, 160, 255),
                 v -> openDesktop("https://www.google.com/?igu=1")), weight());
@@ -162,7 +162,7 @@ public class MainActivity extends Activity {
         info.addView(infoLine("MODO", "Web em formato desktop"));
         page.addView(info, marginTop(10));
 
-        TextView warning = text("Nota: a Microsoft Store abre a versão web. A loja nativa do Windows e os jogos de PC ainda não são executados localmente no Android.", 11, muted, false);
+        TextView warning = text("A Store abre o catálogo oficial da Microsoft. As ligações da aplicação Windows são encaminhadas para a página web do produto; instalar aplicações MSIX/UWP e executar a Store nativa ainda requer o motor Windows local.", 11, muted, false);
         warning.setPadding(dp(4), dp(16), dp(4), 0);
         page.addView(warning);
         TextView footer = text("VOLTRIX PC  •  FEITO PARA EVOLUIR", 10, muted, true);
@@ -529,7 +529,15 @@ public class MainActivity extends Activity {
             return true;
         }
         if ("ms-windows-store".equalsIgnoreCase(scheme)) {
-            Toast.makeText(this, "Esta ligação é exclusiva da aplicação Microsoft Store do Windows. Continua pelo site.", Toast.LENGTH_LONG).show();
+            String productId = uri.getQueryParameter("productid");
+            if (productId == null || productId.trim().isEmpty()) {
+                productId = uri.getQueryParameter("ProductId");
+            }
+            if (productId != null && !productId.trim().isEmpty()) {
+                view.loadUrl("https://apps.microsoft.com/detail/" + Uri.encode(productId.trim()));
+            } else {
+                view.loadUrl("https://apps.microsoft.com/");
+            }
             return true;
         }
         return true;
